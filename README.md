@@ -38,7 +38,7 @@ Open the file anywhere, host it on any static host, or embed it:
 - The exported file makes no network requests and does not record page addresses.
 - Screenshots show whatever was on screen, including text you typed. "Hide an area" paints a flat colour into the picture, so the hidden pixels are not in the exported file. It works on one step at a time, so check every screenshot before you share.
 - Hiding does not change the screenshot saved in the extension. The original stays in your browser until you delete the step or the demo.
-- Captions and the page title are plain text that you should read too. An automatic caption can quote the text of whatever you clicked.
+- Captions and the page title are plain text that you should read too. An automatic caption can quote the text of whatever you clicked. Hiding an area clears that quote only if the area overlaps the hotspot, or if the step has no hotspot.
 - The extension asks for access to all sites so it can keep recording when your flow moves between pages. Its page script is only injected while you record.
 
 ## Limits

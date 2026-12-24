@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <title>Editor harness</title>
-<!-- For UI checks over http: loads an exported demo (test/out/demo.html) into the editor. -->
+<!-- For UI checks over http: loads an exported demo into the editor. Export a demo to test/out/demo.html first (that folder is not tracked). -->
 <script type="module">
   import { saveDemo } from '../extension/store.js';
   const html = await (await fetch('out/demo.html')).text();
