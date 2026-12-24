@@ -78,3 +78,9 @@ test('a box dragged past the edge is cut there, never grown back over the other 
   assert.deepEqual(cropBox({ x: 0.9, y: 0.5, w: 0.4, h: 0.1 }), { x: 0.9, y: 0.5, w: 0.1, h: 0.1 });
   assert.deepEqual(cropBox({ x: -0.2, y: 0.9, w: 0.3, h: 0.4 }), { x: 0, y: 0.9, w: 0.1, h: 0.1 });
 });
+
+test('with no hotspot left, hiding also drops the caption that quoted the click', async () => {
+  const { hideArea } = await import('../extension/model.js');
+  const hidden = hideArea({ target: null, caption: 'Click “jane@x.com”', redactions: [] }, { x: 0, y: 0, w: 0.5, h: 0.5 });
+  assert.equal(hidden.caption, 'Click here');
+});

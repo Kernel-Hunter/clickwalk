@@ -1,4 +1,6 @@
 node_modules/
+# Some global ignore files hide "Icon?", which also matches this folder.
+!extension/icons/
 *.zip
 .DS_Store
 /dev-*.json

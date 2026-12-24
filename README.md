@@ -2,7 +2,7 @@
 
 Clickwalk is a Chrome extension. You click through your app once and get a walkthrough as a single HTML file that stays readable on a phone.
 
-<img src="docs/phone.gif" width="300" alt="An exported walkthrough on a phone-sized screen. The player zooms to each button of a sample app in turn.">
+<img src="docs/phone.gif" width="300" alt="An exported walkthrough on a phone-sized screen. The player zooms to each thing to click in a sample app in turn.">
 
 The GIF is an exported file opened at phone size, recorded from the sample app in `test/site`.
 
@@ -38,13 +38,13 @@ Open the file anywhere, host it on any static host, or embed it:
 - The exported file makes no network requests and does not record page addresses.
 - Screenshots show whatever was on screen, including text you typed. "Hide an area" paints a flat colour into the picture, so the hidden pixels are not in the exported file. It works on one step at a time, so check every screenshot before you share.
 - Hiding does not change the screenshot saved in the extension. The original stays in your browser until you delete the step or the demo.
-- Captions and the page title are plain text that you should read too. An automatic caption can quote what was on a button.
+- Captions and the page title are plain text that you should read too. An automatic caption can quote the text of whatever you clicked.
 - The extension asks for access to all sites so it can keep recording when your flow moves between pages. Its page script is only injected while you record.
 
 ## Limits
 
 - Records one tab. Clicks inside iframes and in new tabs are not captured.
-- Chrome allows about two captures a second. If you click faster than that, a step can show the screen as it was after the click.
+- Chrome allows about two captures a second. If you click faster than that, a step can show the screen as it was after the click. A very quick trackpad tap on a fast page can do the same, so look through the steps before you share.
 - No video or GIF export.
 - Every screenshot is stored inside the HTML file. The six-step sample is about 95 KB; busy screens and long flows make bigger files.
 - Undo for deleted steps lasts until you close or reload the editor.

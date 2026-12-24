@@ -106,7 +106,7 @@ export function mountPlayer(root, demo, { keys = root } = {}) {
     whole.setAttribute('aria-pressed', 'false');
     $('.cw-caption').textContent = s.caption;
     $('.cw-count').textContent = `${at + 1} of ${last + 1}`;
-    hot.setAttribute('aria-label', s.caption ? `${s.caption}. Continue` : 'Continue');
+    hot.setAttribute('aria-label', s.caption.trim() ? `${s.caption}. Continue` : 'Continue');
     back.disabled = at === 0;
     next.textContent = at === last ? 'Replay' : 'Next';
     [...route.children].forEach((li, n) => li.classList.toggle('cw-done', n <= at));

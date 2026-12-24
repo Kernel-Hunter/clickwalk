@@ -27,7 +27,8 @@ export function stepFromClick({ image, w, h, cssW, cssH, rect, label }) {
 // Hiding what was clicked also removes the automatic caption that quoted its text.
 export function hideArea(step, area) {
   const t = step.target;
-  const covers = t && area.x < t.x + t.w && area.x + area.w > t.x && area.y < t.y + t.h && area.y + area.h > t.y;
+  // Without a hotspot there is no telling whether the area covers the quoted text, so assume it does.
+  const covers = !t || (area.x < t.x + t.w && area.x + area.w > t.x && area.y < t.y + t.h && area.y + area.h > t.y);
   const caption = covers && /^Click “.*”$/s.test(step.caption) ? 'Click here' : step.caption;
   return { ...step, caption, redactions: [...step.redactions, area] };
 }

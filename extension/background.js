@@ -64,7 +64,9 @@ async function start(tabId) {
   await chrome.scripting.unregisterContentScripts();
   await chrome.scripting.executeScript({ target: { tabId }, files: SCRIPTS });
   await chrome.scripting.registerContentScripts([{ id: 'cw', matches: ['<all_urls>'], js: SCRIPTS, runAt: 'document_start', persistAcrossSessions: false }]);
-  const demo = newDemo(tab.title || 'Untitled demo');
+  // Not tab.title: Chrome fills that with the address when a page has no title of its own.
+  const [{ result: title }] = await chrome.scripting.executeScript({ target: { tabId }, func: () => document.title });
+  const demo = newDemo(title || 'Untitled demo');
   await saveDemo(demo);
   await chrome.storage.session.remove('missed');
   await chrome.storage.session.set({ rec: { tabId, demoId: demo.id } });
