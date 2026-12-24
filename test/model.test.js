@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { newDemo, stepFromClick, clampBox, moveStep, removeStep } from '../extension/model.js';
+import '../extension/label.js';
+import { captureWithRetry } from '../extension/capture.js';
+
+const shot = { image: 'data:image/jpeg;base64,AA', w: 2560, h: 1600, cssW: 1280, cssH: 800 };
+
+test('stepFromClick stores the target as viewport fractions and captions from the label', () => {
+  const s = stepFromClick({ ...shot, rect: { x: 640, y: 400, w: 128, h: 40 }, label: 'Save' });
+  assert.deepEqual(s.target, { x: 0.5, y: 0.5, w: 0.1, h: 0.05 });
+  assert.equal(s.caption, 'Click “Save”');
+  assert.equal(s.cssW, 1280);
+  assert.deepEqual(s.redactions, []);
+});
+
+test('a step without a click has no target, and a nameless target gets a plain caption', () => {
+  assert.equal(stepFromClick({ ...shot }).target, null);
+  assert.equal(stepFromClick({ ...shot }).caption, 'Done');
+  assert.equal(stepFromClick({ ...shot, rect: { x: 0, y: 0, w: 10, h: 10 }, label: '' }).caption, 'Click here');
+});
+
+test('clampBox keeps a box inside the picture', () => {
+  assert.deepEqual(clampBox({ x: -0.1, y: 0.95, w: 0.3, h: 0.2 }), { x: 0, y: 0.8, w: 0.3, h: 0.2 });
+});
+
+test('moveStep and removeStep', () => {
+  const d = newDemo('T');
+  d.steps = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
+  assert.deepEqual(moveStep(d, 0, 2).steps.map((s) => s.id), ['b', 'c', 'a']);
+  assert.deepEqual(moveStep(d, 0, 9).steps.map((s) => s.id), ['b', 'c', 'a']);
+  assert.deepEqual(removeStep(d, 'b').steps.map((s) => s.id), ['a', 'c']);
+  assert.equal(d.steps.length, 3);
+});
+
+const el = (tag, attrs = {}, text = '', extra = {}) => ({
+  tagName: tag.toUpperCase(), innerText: text, getAttribute: (n) => attrs[n] ?? null, ...extra,
+});
+
+test('label uses the accessible name and never a typed value', () => {
+  assert.equal(cwLabel(el('button', { 'aria-label': 'Close' }, 'x')), 'Close');
+  assert.equal(cwLabel(el('button', {}, '  New\n  report ')), 'New report');
+  assert.equal(cwLabel(el('input', { type: 'password', placeholder: 'Password' }, '', { value: 'hunter2' })), 'Password');
+  assert.equal(cwLabel(el('input', { type: 'text' }, '', { value: 'jane@x.com' })), '');
+  assert.equal(cwLabel(el('textarea', {}, 'secret notes')), '');
+  assert.equal(cwLabel(el('div', { contenteditable: 'true' }, 'secret', { isContentEditable: true })), '');
+  assert.equal(cwLabel(el('input', { type: 'submit' }, '', { value: 'Sign up' })), 'Sign up');
+  assert.equal(cwLabel(el('div', {}, 'a'.repeat(200))), '');
+});
+
+test('captureWithRetry waits out the Chrome capture quota, then gives up loudly', async () => {
+  const waits = [];
+  let n = 0;
+  const sleep = async (ms) => waits.push(ms);
+  assert.equal(await captureWithRetry(async () => { if (++n < 3) throw new Error('quota'); return 'img'; }, { sleep }), 'img');
+  assert.equal(waits.length, 2);
+  await assert.rejects(captureWithRetry(async () => { throw new Error('quota'); }, { sleep, tries: 2 }), /quota/);
+});
