@@ -13,10 +13,19 @@ const badge = async (text, title = 'Clickwalk') => {
   await chrome.action.setTitle({ title });
 };
 
-async function shoot({ tabId, windowId }) {
+async function shoot({ tabId }) {
+  // Look the tab up every time: it can be dragged to another window while recording.
+  const inFront = async () => {
+    const tab = await chrome.tabs.get(tabId);
+    if (!tab.active) throw new Error('The recorded tab was not in front');
+    return tab.windowId;
+  };
   const image = await captureWithRetry(async () => {
-    if (!(await chrome.tabs.get(tabId)).active) throw new Error('The recorded tab was not in front');
-    return chrome.tabs.captureVisibleTab(windowId, { format: 'jpeg', quality: 92 });
+    const windowId = await inFront();
+    const shot = await chrome.tabs.captureVisibleTab(windowId, { format: 'jpeg', quality: 92 });
+    // If you switched tabs during the capture, the picture may be of the other one.
+    if ((await inFront()) !== windowId) throw new Error('The recorded tab moved');
+    return shot;
   });
   const bitmap = await createImageBitmap(await (await fetch(image)).blob());
   return { image, w: bitmap.width, h: bitmap.height };
@@ -40,15 +49,16 @@ function record(rec, click) {
 }
 
 async function start(tabId) {
+  if (await recording()) throw new Error('Already recording. Stop that one first.');
   const tab = await chrome.tabs.get(tabId);
   if (!/^(https?|file):/.test(tab.url ?? '')) throw new Error('Open a web page first. Chrome does not let extensions record its own pages.');
   await chrome.scripting.unregisterContentScripts();
-  await chrome.scripting.registerContentScripts([{ id: 'cw', matches: ['<all_urls>'], js: SCRIPTS, runAt: 'document_start', persistAcrossSessions: false }]);
   await chrome.scripting.executeScript({ target: { tabId }, files: SCRIPTS });
+  await chrome.scripting.registerContentScripts([{ id: 'cw', matches: ['<all_urls>'], js: SCRIPTS, runAt: 'document_start', persistAcrossSessions: false }]);
   const demo = newDemo(tab.title || 'Untitled demo');
   await saveDemo(demo);
   await chrome.storage.session.remove('missed');
-  await chrome.storage.session.set({ rec: { tabId, windowId: tab.windowId, demoId: demo.id } });
+  await chrome.storage.session.set({ rec: { tabId, demoId: demo.id } });
   await badge('REC', 'Clickwalk is recording');
 }
 
@@ -74,6 +84,13 @@ async function stop({ finalFrame = true } = {}) {
   await chrome.tabs.create({ url: `editor.html?demo=${demo.id}` });
 }
 
+let turn = Promise.resolve();
+const inTurn = (task) => {
+  const done = turn.then(task);
+  turn = done.catch(() => {});
+  return done;
+};
+
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   (async () => {
     if (msg.type === 'cw-click') {
@@ -83,8 +100,8 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     }
     // Only Clickwalk's own pages may start or stop a recording.
     if (!sender.url?.startsWith(chrome.runtime.getURL(''))) return {};
-    if (msg.type === 'cw-start') await start(msg.tabId);
-    if (msg.type === 'cw-stop') await stop();
+    if (msg.type === 'cw-start') await inTurn(() => start(msg.tabId));
+    if (msg.type === 'cw-stop') await inTurn(() => stop());
     const rec = await recording();
     const demo = rec && (await getDemo(rec.demoId));
     const { missed } = await chrome.storage.session.get('missed');
@@ -94,5 +111,5 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
 });
 
 chrome.tabs.onRemoved.addListener(async (tabId) => {
-  if ((await recording())?.tabId === tabId) await stop({ finalFrame: false });
+  if ((await recording())?.tabId === tabId) await inTurn(() => stop({ finalFrame: false }));
 });

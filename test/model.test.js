@@ -56,3 +56,19 @@ test('captureWithRetry waits out the Chrome capture quota, then gives up loudly'
   assert.equal(waits.length, 2);
   await assert.rejects(captureWithRetry(async () => { throw new Error('quota'); }, { sleep, tries: 2 }), /quota/);
 });
+
+test('a partly off-screen element is cropped to what is visible, not shifted', () => {
+  const s = stepFromClick({ ...shot, rect: { x: -40, y: 700, w: 120, h: 400 }, label: 'Row' });
+  assert.deepEqual(s.target, { x: 0, y: 0.875, w: 0.0625, h: 0.125 });
+});
+
+test('hiding the clicked element also drops the caption that quoted it', async () => {
+  const { hideArea } = await import('../extension/model.js');
+  const target = { x: 0.5, y: 0.5, w: 0.1, h: 0.05 };
+  const over = { x: 0.45, y: 0.45, w: 0.3, h: 0.2 };
+  const hidden = hideArea({ target, caption: 'Click “jane@x.com”', redactions: [] }, over);
+  assert.equal(hidden.caption, 'Click here');
+  assert.deepEqual(hidden.redactions, [over]);
+  assert.equal(hideArea({ target, caption: 'Open the account', redactions: [] }, over).caption, 'Open the account');
+  assert.equal(hideArea({ target, caption: 'Click “Save”', redactions: [] }, { x: 0, y: 0, w: 0.1, h: 0.1 }).caption, 'Click “Save”');
+});

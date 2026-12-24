@@ -13,7 +13,10 @@
     let label = cwLabel(el);
     // A click on a large blank area is about the spot, not the whole container.
     if (box.width * box.height > innerWidth * innerHeight * 0.4) {
-      box = { x: e.clientX - 16, y: e.clientY - 16, width: 32, height: 32 };
+      // A keyboard click has no pointer position, so use the middle of what is on screen.
+      const x = e.type === 'pointerdown' ? e.clientX : Math.min(innerWidth, Math.max(0, box.x + box.width / 2));
+      const y = e.type === 'pointerdown' ? e.clientY : Math.min(innerHeight, Math.max(0, box.y + box.height / 2));
+      box = { x: x - 16, y: y - 16, width: 32, height: 32 };
       label = '';
     }
     try {

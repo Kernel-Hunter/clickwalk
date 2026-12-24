@@ -1,6 +1,6 @@
 import { bake } from './bake.js';
 import { buildHtml, publicDemo } from './export.js';
-import { clampBox, moveStep, removeStep } from './model.js';
+import { clampBox, hideArea, moveStep, removeStep } from './model.js';
 import { mountPlayer } from './player.js';
 import { deleteDemo, getDemo, listDemos, saveDemo } from './store.js';
 
@@ -18,11 +18,18 @@ const plural = (n) => `${n} ${n === 1 ? 'step' : 'steps'}`;
 let demo, at = 0, hiding = false, removed, saving, player;
 
 const note = (text) => { $('note').textContent = text; };
+// Writes only when something changed here, so an idle tab never overwrites newer data.
+const flush = () => {
+  if (!saving) return;
+  clearTimeout(saving);
+  saving = undefined;
+  saveDemo(demo).catch((e) => note(`Not saved: ${e.message}`));
+};
 const save = () => {
   clearTimeout(saving);
-  saving = setTimeout(() => saveDemo(demo).catch((e) => note(`Not saved: ${e.message}`)), 200);
+  saving = setTimeout(flush, 200);
 };
-addEventListener('pagehide', () => { if (demo) saveDemo(demo); });
+addEventListener('pagehide', flush);
 
 async function library() {
   $('library').hidden = false;
@@ -116,8 +123,8 @@ function drag(event) {
     removeEventListener('pointermove', move);
     removeEventListener('pointerup', end);
     removeEventListener('pointercancel', end);
-    if (area) s.redactions.push(area);
-    overlay();
+    if (area) Object.assign(s, hideArea(s, area));
+    render();
     save();
   };
   addEventListener('pointermove', move);

@@ -18,4 +18,7 @@ toggle.addEventListener('click', async () => {
   if (!result.error) window.close();
 });
 
-chrome.runtime.sendMessage({ type: 'cw-status' }).then(show);
+chrome.runtime.sendMessage({ type: 'cw-status' }).then((state) => {
+  show(state);
+  toggle.disabled = false;
+});

@@ -1,0 +1,13 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Editor harness</title>
+<!-- For UI checks over http: loads an exported demo (test/out/demo.html) into the editor. -->
+<script type="module">
+  import { saveDemo } from '../extension/store.js';
+  const html = await (await fetch('out/demo.html')).text();
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const demo = JSON.parse(doc.getElementById('cw-data').textContent);
+  const steps = demo.steps.map((s, i) => ({ ...s, id: `s${i}`, redactions: [] }));
+  await saveDemo({ id: 'harness', title: demo.title, createdAt: 1, steps });
+  location.replace('../extension/editor.html?demo=harness');
+</script>

@@ -12,11 +12,26 @@ export function clampBox({ x, y, w, h }) {
 }
 
 export function stepFromClick({ image, w, h, cssW, cssH, rect, label }) {
-  const target = rect
-    ? clampBox({ x: rect.x / cssW, y: rect.y / cssH, w: rect.w / cssW, h: rect.h / cssH })
-    : null;
+  // Keep the visible part of an element that runs off the screen.
+  const span = (start, size, max) => {
+    const from = clamp(start, 0, max);
+    return [from / max, (clamp(start + size, 0, max) - from) / max];
+  };
+  let target = null;
+  if (rect) {
+    const [x, bw] = span(rect.x, rect.w, cssW), [y, bh] = span(rect.y, rect.h, cssH);
+    target = clampBox({ x, y, w: bw, h: bh });
+  }
   const caption = !rect ? 'Done' : label ? `Click “${label}”` : 'Click here';
   return { id: crypto.randomUUID(), image, w, h, cssW, target, caption, redactions: [] };
+}
+
+// Hiding what was clicked also removes the automatic caption that quoted its text.
+export function hideArea(step, area) {
+  const t = step.target;
+  const covers = t && area.x < t.x + t.w && area.x + area.w > t.x && area.y < t.y + t.h && area.y + area.h > t.y;
+  const caption = covers && /^Click “.*”$/s.test(step.caption) ? 'Click here' : step.caption;
+  return { ...step, caption, redactions: [...step.redactions, area] };
 }
 
 export function moveStep(demo, from, to) {
