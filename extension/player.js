@@ -22,6 +22,17 @@ export function camera({ stageW, stageH, imgW, imgH, cssW, target, minScale = 0.
   };
 }
 
+// A step with no click (the closing frame) keeps looking where the last click was.
+export const focusOf = (steps, i) => steps.slice(0, i + 1).reverse().find((s) => s.target)?.target ?? null;
+
+// The first corner where the locator map does not sit on the thing you are asked to click.
+export function mapCorner({ stageW, stageH, mapW, mapH, box }) {
+  const gap = 12;
+  const at = { tl: [gap, gap], tr: [stageW - mapW - gap, gap], bl: [gap, stageH - mapH - gap], br: [stageW - mapW - gap, stageH - mapH - gap] };
+  const free = ([x, y]) => !box || box.x > x + mapW + gap || box.x + box.w < x - gap || box.y > y + mapH + gap || box.y + box.h < y - gap;
+  return Object.keys(at).find((corner) => free(at[corner])) ?? 'tl';
+}
+
 export function mountPlayer(root, demo, { keys = root } = {}) {
   root.classList.add('cw');
   root.innerHTML = `
@@ -53,8 +64,9 @@ export function mountPlayer(root, demo, { keys = root } = {}) {
     const s = demo.steps[at];
     const view = { stageW: stage.clientWidth, stageH: stage.clientHeight, imgW: s.w, imgH: s.h, cssW: s.cssW };
     if (!view.stageW || !view.stageH) return;
-    const zoomed = camera({ ...view, target: s.target }).scale > camera({ ...view, target: null }).scale + 1e-6;
-    const c = camera({ ...view, target: wide ? null : s.target });
+    const focus = focusOf(demo.steps, at);
+    const zoomed = camera({ ...view, target: focus }).scale > camera({ ...view, target: null }).scale + 1e-6;
+    const c = camera({ ...view, target: wide ? null : focus });
     shot.style.width = `${s.w}px`;
     shot.style.transform = `translate(${c.x}px, ${c.y}px) scale(${c.scale})`;
     whole.hidden = !zoomed;
@@ -65,6 +77,11 @@ export function mountPlayer(root, demo, { keys = root } = {}) {
       rect.top = `${(Math.max(0, -c.y) / (s.h * c.scale)) * 100}%`;
       rect.width = `${Math.min(1, view.stageW / (s.w * c.scale)) * 100}%`;
       rect.height = `${Math.min(1, view.stageH / (s.h * c.scale)) * 100}%`;
+      const t = s.target;
+      map.dataset.corner = mapCorner({
+        ...view, mapW: map.offsetWidth, mapH: (map.offsetWidth * s.h) / s.w,
+        box: t && { x: c.x + t.x * s.w * c.scale, y: c.y + t.y * s.h * c.scale, w: t.w * s.w * c.scale, h: t.h * s.h * c.scale },
+      });
     }
     hot.hidden = !s.target;
     if (!s.target) return;

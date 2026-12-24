@@ -1,0 +1,5 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><link rel="stylesheet" href="app.css"><title>New report</title><body><aside><b>Ledgerline</b><div>Overview</div><div>Reports</div><div>Settings</div></aside><main><h1>New report</h1>
+<form action="done.html"><label>Report name<input name="n" placeholder="Report name"></label>
+<div class="picks"><button type="button" onclick="pick(this)">Bar chart</button><button type="button" onclick="pick(this)">Line chart</button><button type="button" onclick="pick(this)">Table</button></div>
+<div><button class="primary">Create report</button></div></form></main>
+<script>function pick(b){for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b)}</script>

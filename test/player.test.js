@@ -40,3 +40,18 @@ test('without a target the whole screen is centred', () => {
   assert.equal(c.x, 0);
   assert.ok(c.y > 0);
 });
+
+test('a closing frame stays framed on the last click so it is still readable', async () => {
+  const { focusOf } = await import('../extension/player.js');
+  const a = { x: 0.1, y: 0.1, w: 0.1, h: 0.1 };
+  assert.equal(focusOf([{ target: a }, { target: null }], 1), a);
+  assert.equal(focusOf([{ target: null }], 0), null);
+});
+
+test('the locator map moves to a corner that does not cover the click', async () => {
+  const { mapCorner } = await import('../extension/player.js');
+  const size = { stageW: 390, stageH: 600, mapW: 104, mapH: 69 };
+  assert.equal(mapCorner({ ...size, box: { x: 200, y: 300, w: 80, h: 30 } }), 'tl');
+  assert.equal(mapCorner({ ...size, box: { x: 20, y: 20, w: 80, h: 30 } }), 'tr');
+  assert.equal(mapCorner({ ...size, box: { x: 0, y: 20, w: 390, h: 30 } }), 'bl');
+});
