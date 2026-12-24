@@ -31,14 +31,14 @@ Open the file anywhere, host it on any static host, or embed it:
 ## Privacy
 
 - The exported file makes no network requests and does not record page addresses.
-- Screenshots show whatever was on screen, including text you typed. Use "Hide an area": the colour is painted into the picture, so the original pixels are not in the file.
+- Screenshots show whatever was on screen, including text you typed. Use "Hide an area": the colour is painted into the picture, so the original pixels are not in the file. It covers one step only, so check every screenshot before you share.
 - The demo title starts as the page title. Check it before you share.
 - The extension asks for access to all sites so it can keep recording when your flow moves between pages. Its page script is only injected while you record.
 
 ## Limits
 
 - Records one tab. Clicks inside iframes and in new tabs are not captured.
-- Chrome limits how often a tab can be captured, so two very fast clicks can give the second step a slightly late picture.
+- Chrome allows about two captures a second. If you click faster than that, a step can show the screen as it was after the click.
 - No video or GIF export yet.
 - Tested in Chromium on macOS.
 

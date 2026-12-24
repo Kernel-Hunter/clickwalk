@@ -13,6 +13,15 @@ const badge = async (text, title = 'Clickwalk') => {
   await chrome.action.setTitle({ title });
 };
 
+// A sleeping worker wakes too late for a click that leaves the page: Chrome drops the message
+// once its sender is gone. So while recording, an API call every 20 s keeps the worker up.
+let heartbeat;
+const stayAwake = (on) => {
+  clearInterval(heartbeat);
+  if (on) heartbeat = setInterval(() => chrome.runtime.getPlatformInfo(), 20000);
+};
+recording().then((rec) => rec && stayAwake(true));
+
 async function shoot({ tabId }) {
   // Look the tab up every time: it can be dragged to another window while recording.
   const inFront = async () => {
@@ -60,12 +69,14 @@ async function start(tabId) {
   await chrome.storage.session.remove('missed');
   await chrome.storage.session.set({ rec: { tabId, demoId: demo.id } });
   await badge('REC', 'Clickwalk is recording');
+  stayAwake(true);
 }
 
 async function stop({ finalFrame = true } = {}) {
   const rec = await recording();
   if (!rec) return;
   await chrome.storage.session.remove('rec');
+  stayAwake(false);
   await chrome.scripting.unregisterContentScripts();
   await queue;
   const demo = await getDemo(rec.demoId);
