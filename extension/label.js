@@ -8,6 +8,7 @@ globalThis.cwLabel = (el) => {
   if (!name && tag === 'INPUT' && ['submit', 'button', 'reset'].includes(type)) name = String(el.value || '');
   if (!name && typed) name = attr('placeholder') || String(el.labels?.[0]?.innerText || '');
   if (!name && !typed) name = String(el.innerText || '');
-  name = name.replace(/\s+/g, ' ').trim();
+  // Tab counters often come twice, once for screen readers: "Issues 3 (3)".
+  name = name.replace(/\s+/g, ' ').trim().replace(/ (\d+) ?\(\1\)$/, '');
   return name.length > 60 ? '' : name;
 };
