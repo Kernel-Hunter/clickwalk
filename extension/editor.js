@@ -1,6 +1,6 @@
 import { bake } from './bake.js';
 import { buildHtml, publicDemo } from './export.js';
-import { clampBox, hideArea, moveStep, removeStep } from './model.js';
+import { clampBox, cropBox, hideArea, moveStep, removeStep } from './model.js';
 import { mountPlayer } from './player.js';
 import { deleteDemo, getDemo, listDemos, saveDemo } from './store.js';
 
@@ -15,7 +15,8 @@ const percent = (node, box) => Object.assign(node.style, {
 });
 const plural = (n) => `${n} ${n === 1 ? 'step' : 'steps'}`;
 
-let demo, at = 0, hiding = false, removed, saving, player;
+let demo, at = 0, hiding = false, saving, player;
+const removed = []; // deleted steps, newest last
 
 const note = (text) => { $('note').textContent = text; };
 // Writes only when something changed here, so an idle tab never overwrites newer data.
@@ -109,13 +110,15 @@ function drag(event) {
   const move = (e) => {
     const p = point(e), dx = p.x - from.x, dy = p.y - from.y;
     if (hiding) {
-      area = clampBox({ x: Math.min(from.x, p.x), y: Math.min(from.y, p.y), w: Math.abs(dx), h: Math.abs(dy) });
+      area = cropBox({ x: Math.min(from.x, p.x), y: Math.min(from.y, p.y), w: Math.abs(dx), h: Math.abs(dy) });
       overlay();
       const draft = make('div', { className: 'area' });
       percent(draft, area);
       $('areas').append(draft);
     } else {
-      s.target = clampBox(resizing ? { ...start, w: start.w + dx, h: start.h + dy } : { ...start, x: start.x + dx, y: start.y + dy });
+      s.target = resizing
+        ? cropBox({ ...start, w: start.w + dx, h: start.h + dy })
+        : clampBox({ ...start, x: start.x + dx, y: start.y + dy });
       percent($('target'), s.target);
     }
   };
@@ -170,7 +173,9 @@ function wire() {
     if (dx === undefined) return;
     e.preventDefault();
     const s = demo.steps[at], t = s.target;
-    s.target = clampBox(e.shiftKey ? { ...t, w: t.w + dx * 0.005, h: t.h + dy * 0.005 } : { ...t, x: t.x + dx * 0.005, y: t.y + dy * 0.005 });
+    s.target = e.shiftKey
+      ? cropBox({ ...t, w: t.w + dx * 0.005, h: t.h + dy * 0.005 })
+      : clampBox({ ...t, x: t.x + dx * 0.005, y: t.y + dy * 0.005 });
     percent($('target'), s.target);
     save();
   });
@@ -190,16 +195,18 @@ function wire() {
     $(id).addEventListener('click', () => { demo = moveStep(demo, at, at + by); at += by; render(); save(); });
   }
   $('remove').addEventListener('click', () => {
-    removed = { step: demo.steps[at], index: at };
-    demo = removeStep(demo, removed.step.id);
+    const step = demo.steps[at];
+    removed.push({ step, index: at });
+    demo = removeStep(demo, step.id);
     $('undo').hidden = false;
     render();
     save();
   });
   $('undo').addEventListener('click', () => {
-    demo.steps.splice(removed.index, 0, removed.step);
-    at = removed.index;
-    $('undo').hidden = true;
+    const { step, index } = removed.pop();
+    demo.steps.splice(index, 0, step);
+    at = index;
+    $('undo').hidden = !removed.length;
     render();
     save();
   });
@@ -220,7 +227,7 @@ demo = id && (await getDemo(id));
 if (demo) {
   wire();
   $('editor').hidden = false;
-  for (const el of ['title', 'preview', 'export']) $(el).hidden = false;
+  for (const el of ['titlebox', 'preview', 'export']) $(el).hidden = false;
   $('title').value = demo.title;
   render();
 } else {

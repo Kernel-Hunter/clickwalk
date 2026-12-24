@@ -24,7 +24,7 @@
 .cw-route { grid-column: 1 / -1; display: flex; gap: 4px; margin: 0 -20px 8px; padding: 0; list-style: none; }
 .cw-route li { flex: 1; height: 4px; background: var(--cw-line); }
 .cw-route li.cw-done { background: var(--cw-blaze); }
-.cw-caption { margin: 0; font-size: 18px; font-weight: 500; overflow-wrap: anywhere; max-height: 5.8em; overflow: auto; }
+.cw-caption { white-space: pre-line; margin: 0; font-size: 18px; font-weight: 500; overflow-wrap: anywhere; max-height: 5.8em; overflow: auto; }
 .cw-actions { display: flex; align-items: center; gap: 8px; }
 .cw-count { color: var(--cw-dim); font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; margin-right: 8px; }
 .cw-actions button { min-height: 40px; padding: 0 16px; border: 1px solid var(--cw-line); border-radius: 8px; background: none; color: var(--cw-ink); }

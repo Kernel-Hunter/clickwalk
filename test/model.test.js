@@ -72,3 +72,9 @@ test('hiding the clicked element also drops the caption that quoted it', async (
   assert.equal(hideArea({ target, caption: 'Open the account', redactions: [] }, over).caption, 'Open the account');
   assert.equal(hideArea({ target, caption: 'Click “Save”', redactions: [] }, { x: 0, y: 0, w: 0.1, h: 0.1 }).caption, 'Click “Save”');
 });
+
+test('a box dragged past the edge is cut there, never grown back over the other side', async () => {
+  const { cropBox } = await import('../extension/model.js');
+  assert.deepEqual(cropBox({ x: 0.9, y: 0.5, w: 0.4, h: 0.1 }), { x: 0.9, y: 0.5, w: 0.1, h: 0.1 });
+  assert.deepEqual(cropBox({ x: -0.2, y: 0.9, w: 0.3, h: 0.4 }), { x: 0, y: 0.9, w: 0.1, h: 0.1 });
+});

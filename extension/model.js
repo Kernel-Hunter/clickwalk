@@ -11,17 +11,15 @@ export function clampBox({ x, y, w, h }) {
   return { x: round(clamp(x, 0, 1 - w)), y: round(clamp(y, 0, 1 - h)), w: round(w), h: round(h) };
 }
 
+// Keeps the part of a box that is on the picture. A box that runs off an edge gets smaller, it does not move.
+export function cropBox({ x, y, w, h }) {
+  const span = (from, size) => [clamp(from, 0, 1), clamp(from + size, 0, 1) - clamp(from, 0, 1)];
+  const [left, width] = span(x, w), [top, height] = span(y, h);
+  return clampBox({ x: left, y: top, w: width, h: height });
+}
+
 export function stepFromClick({ image, w, h, cssW, cssH, rect, label }) {
-  // Keep the visible part of an element that runs off the screen.
-  const span = (start, size, max) => {
-    const from = clamp(start, 0, max);
-    return [from / max, (clamp(start + size, 0, max) - from) / max];
-  };
-  let target = null;
-  if (rect) {
-    const [x, bw] = span(rect.x, rect.w, cssW), [y, bh] = span(rect.y, rect.h, cssH);
-    target = clampBox({ x, y, w: bw, h: bh });
-  }
+  const target = rect ? cropBox({ x: rect.x / cssW, y: rect.y / cssH, w: rect.w / cssW, h: rect.h / cssH }) : null;
   const caption = !rect ? 'Done' : label ? `Click “${label}”` : 'Click here';
   return { id: crypto.randomUUID(), image, w, h, cssW, target, caption, redactions: [] };
 }
