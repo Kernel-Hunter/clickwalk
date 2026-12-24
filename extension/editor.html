@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clickwalk editor</title>
+<link rel="stylesheet" href="player.css">
+<link rel="stylesheet" href="editor.css">
+<body>
+<header>
+  <a class="brand" href="editor.html"><img src="icons/48.png" alt="" width="24" height="24">Clickwalk</a>
+  <input id="title" aria-label="Demo title" hidden>
+  <span id="note" role="status"></span>
+  <button type="button" id="preview" hidden>Preview</button>
+  <button type="button" id="export" class="primary" hidden>Export HTML</button>
+</header>
+
+<main id="library" hidden>
+  <h1>My demos</h1>
+  <p id="empty" hidden>No demos yet. Open a web page, click the Clickwalk icon in the toolbar and press Start recording.</p>
+  <ul id="demos"></ul>
+</main>
+
+<main id="editor" hidden>
+  <nav aria-label="Steps"><ol id="route"></ol></nav>
+  <section aria-label="Screenshot">
+    <div class="tools">
+      <button type="button" id="hide" aria-pressed="false">Hide an area</button>
+      <button type="button" id="hotspot">Remove hotspot</button>
+      <span id="tip"></span>
+    </div>
+    <div id="frame">
+      <img id="shot" alt="Screenshot of this step" draggable="false">
+      <div id="areas"></div>
+      <div id="target" tabindex="0" role="group" aria-label="Hotspot. Arrow keys move it, Shift and arrow keys resize it."><span></span></div>
+    </div>
+  </section>
+  <aside>
+    <h2 id="stepname">Step</h2>
+    <label for="caption">Caption</label>
+    <textarea id="caption" rows="4" maxlength="280"></textarea>
+    <div class="row">
+      <button type="button" id="up">Move earlier</button>
+      <button type="button" id="down">Move later</button>
+    </div>
+    <button type="button" id="remove" class="danger">Delete step</button>
+    <button type="button" id="undo" hidden>Undo delete</button>
+  </aside>
+</main>
+
+<dialog id="viewer" aria-label="Preview">
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Preview size">
+      <button type="button" data-size="desktop" aria-pressed="true">Desktop</button>
+      <button type="button" data-size="phone" aria-pressed="false">Phone</button>
+    </div>
+    <button type="button" id="close">Close</button>
+  </div>
+  <div class="screen desktop"><div id="player"></div></div>
+</dialog>
+<script type="module" src="editor.js"></script>
